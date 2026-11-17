@@ -1,0 +1,25 @@
+# Chỉ dùng để chạy thử trên máy: PHP 8.5 + MySQL giống server.
+services:
+  app:
+    build: docker
+    command: php artisan serve --host=0.0.0.0 --port=30001
+    ports:
+      - "127.0.0.1:30001:30001"
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+  db:
+    image: mysql:8.2
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+volumes:
+  mysqldata:

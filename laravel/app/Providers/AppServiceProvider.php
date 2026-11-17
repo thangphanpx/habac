@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\Setting;
+use App\Models\User;
+use App\Support\Roles;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        foreach (Roles::PERMISSIONS as $permission) {
+            Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
+        }
+
+        RateLimiter::for('contact', fn (Request $request) => Limit::perMinutes(10, 5)->by($request->ip())
+            ->response(fn () => redirect('/lien-he#lien-he-form')->withInput()
+                ->withErrors(['form' => 'Bạn gửi quá nhanh, vui lòng thử lại sau ít phút hoặc gọi điện trực tiếp.'])));
+
+        // Thông tin công ty dùng ở header/footer và vài trang; chỉ truy vấn một lần mỗi request.
+        View::composer(['layouts.site', 'site.*', 'errors::404'], fn ($view) => $view->with('site', once(fn () => Setting::values())));
+    }
+}

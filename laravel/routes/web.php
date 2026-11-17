@@ -1,0 +1,60 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\SiteController;
+use Illuminate\Support\Facades\Route;
+
+Route::controller(SiteController::class)->group(function () {
+    Route::get('/', 'home');
+    Route::get('/gioi-thieu', 'about');
+    Route::get('/dich-vu', 'services');
+    Route::get('/dich-vu/{slug}', 'service')->where('slug', '[a-z0-9-]+');
+    Route::get('/thiet-bi', 'products');
+    Route::get('/thiet-bi/{slug}', 'product')->where('slug', '[a-z0-9-]+');
+    Route::get('/du-an', 'projects');
+    Route::get('/lien-he', 'contact');
+    Route::post('/lien-he', 'storeInquiry')->middleware('throttle:contact');
+});
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [Admin\AuthController::class, 'show'])->name('login')->middleware('guest');
+    Route::post('login', [Admin\AuthController::class, 'login'])->middleware('guest');
+    Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware(['auth', 'active'])->group(function () {
+        Route::get('/', Admin\HomeController::class)->name('home');
+
+        Route::middleware('can:inquiries')->controller(Admin\InquiryController::class)->group(function () {
+            Route::get('inquiries', 'index')->name('inquiries');
+            Route::put('inquiries/{inquiry}', 'update');
+            Route::delete('inquiries/{inquiry}', 'destroy');
+        });
+
+        Route::middleware('can:content')->controller(Admin\ContentController::class)
+            ->whereIn('type', ['services', 'products', 'projects'])->group(function () {
+                Route::get('{type}', 'index')->name('content');
+                Route::get('{type}/create', 'create');
+                Route::post('{type}', 'store');
+                Route::get('{type}/{id}/edit', 'edit')->whereNumber('id');
+                Route::put('{type}/{id}', 'update')->whereNumber('id');
+                Route::delete('{type}/{id}', 'destroy')->whereNumber('id');
+            });
+
+        Route::middleware('can:settings')->controller(Admin\SettingController::class)->group(function () {
+            Route::get('settings', 'edit')->name('settings');
+            Route::put('settings', 'update');
+        });
+
+        Route::middleware('can:users')->controller(Admin\UserController::class)->group(function () {
+            Route::get('users', 'index')->name('users');
+            Route::post('users', 'store');
+            Route::put('users/{user}', 'update');
+            Route::delete('users/{user}', 'destroy');
+        });
+
+        Route::get('account', [Admin\AccountController::class, 'edit'])->name('account');
+        Route::put('account/password', [Admin\AccountController::class, 'password']);
+    });
+});
+
+Route::fallback([SiteController::class, 'fallback']);
