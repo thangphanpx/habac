@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Project;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
@@ -108,6 +109,32 @@ class AdminContentTest extends TestCase
         $this->post('/admin/services', ['image' => '', 'image_file' => $file] + self::SERVICE)->assertSessionHasErrors('image_file');
 
         $this->assertSame(0, Service::count());
+    }
+
+    #[Test]
+    public function new_post_appears_on_news_page(): void
+    {
+        $post = ['title' => 'Bài thử', 'slug' => 'bai-thu', 'category' => 'tech', 'excerpt' => 'Tóm tắt', 'body' => str_repeat('Nội dung dài. ', 300), 'published' => '1'];
+
+        $this->post('/admin/posts', $post)->assertRedirect('/admin/posts');
+
+        $this->get('/tin-tuc')->assertSee('Bài thử');
+        $this->get('/tin-tuc/bai-thu')->assertOk()->assertSee('Kiến thức kỹ thuật');
+        $this->get('/admin/posts')->assertOk()->assertSee('Bài thử');
+        $this->get('/admin/posts/create')->assertOk()->assertSee('Chuyên mục');
+    }
+
+    #[Test]
+    public function delivered_project_shows_its_specifications_on_projects_page(): void
+    {
+        $project = ['category' => 'done', 'title' => 'Hệ thống thử', 'client' => 'Công ty Thử', 'capacity' => '99 m³/ngày đêm', 'technology' => 'MBR', 'standard' => '',
+            'description' => '', 'image' => '/assets/images/plant.webp', 'position' => 1, 'published' => '1'];
+
+        $this->post('/admin/projects', $project)->assertRedirect('/admin/projects');
+
+        $this->assertSame('Công ty Thử', Project::sole()->client);
+        $this->get('/admin/projects/'.Project::sole()->id.'/edit')->assertOk()->assertSee('Chủ đầu tư');
+        $this->get('/du-an')->assertSee('99 m³/ngày đêm')->assertSee('Công ty Thử')->assertDontSee('Đầu ra');
     }
 
     #[Test]

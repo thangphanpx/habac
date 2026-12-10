@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** CRUD dùng chung cho dịch vụ, thiết bị, công trình (cấu hình ở App\Support\ContentTypes). */
+/** CRUD dùng chung cho dịch vụ, thiết bị, dự án, bài viết (cấu hình ở App\Support\ContentTypes). */
 class ContentController extends Controller
 {
     public function index(string $type): View
@@ -66,7 +66,7 @@ class ContentController extends Controller
             $rules[$name] = match ($field['kind']) {
                 'text' => [($field['optional'] ?? false) ? 'nullable' : 'required', 'string', 'max:200'],
                 'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique($table, 'slug')->ignore($row?->getKey())],
-                'textarea' => ['required', 'string', 'max:2000'],
+                'textarea' => ['required', 'string', 'max:'.($field['max'] ?? 2000)],
                 'lines' => ['nullable', 'string', 'max:6000'],
                 'number' => ['required', 'integer', 'min:0', 'max:9999'],
                 'checkbox' => ['nullable', 'boolean'],

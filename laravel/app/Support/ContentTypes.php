@@ -2,13 +2,14 @@
 
 namespace App\Support;
 
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
 
 /**
  * Cấu hình form quản trị cho từng loại nội dung.
- * kind: text | slug | textarea | lines (mỗi dòng một mục) | number | checkbox | select | image
+ * kind: text | slug | textarea (max: số ký tự tối đa, mặc định 2000) | lines (mỗi dòng một mục) | number | checkbox | select | image
  */
 final class ContentTypes
 {
@@ -42,13 +43,25 @@ final class ContentTypes
                 'body' => ['label' => 'Mô tả', 'kind' => 'textarea'],
                 'criteria' => ['label' => 'Yêu cầu kỹ thuật cần có', 'kind' => 'lines', 'hint' => 'Mỗi dòng một mục.'],
             ] + $common],
-            'projects' => ['model' => Project::class, 'title' => 'Công trình', 'fields' => [
-                'title' => ['label' => 'Tên công trình', 'kind' => 'text'],
-                'description' => ['label' => 'Mô tả ngắn', 'kind' => 'text', 'optional' => true],
+            'projects' => ['model' => Project::class, 'title' => 'Dự án', 'fields' => [
+                'category' => ['label' => 'Nhóm', 'kind' => 'select', 'options' => Roles::PROJECT_CATEGORIES, 'hint' => 'Công trình đã bàn giao hiện dạng thẻ có thông số; đang triển khai hiện dạng danh sách; nhóm "Ảnh" chỉ hiện trong thư viện hình ảnh.'],
+                'title' => ['label' => 'Tên hạng mục', 'kind' => 'text', 'hint' => 'Ví dụ: Hệ thống xử lý nước thải sinh hoạt.'],
+                'client' => ['label' => 'Chủ đầu tư', 'kind' => 'text', 'optional' => true],
+                'capacity' => ['label' => 'Công suất', 'kind' => 'text', 'optional' => true, 'hint' => 'Ví dụ: 250 m³/ngày đêm.'],
+                'technology' => ['label' => 'Công nghệ', 'kind' => 'text', 'optional' => true],
+                'standard' => ['label' => 'Quy chuẩn đầu ra', 'kind' => 'text', 'optional' => true],
+                'description' => ['label' => 'Phạm vi công việc / mô tả ngắn', 'kind' => 'text', 'optional' => true],
                 'image' => ['label' => 'Ảnh', 'kind' => 'image'],
-                'category' => ['label' => 'Nhóm', 'kind' => 'select', 'options' => Roles::PROJECT_CATEGORIES],
-                'position' => ['label' => 'Thứ tự hiển thị', 'kind' => 'number', 'hint' => 'Số nhỏ hiển thị trước; 3 công trình đầu tiên hiện ở trang chủ.'],
+                'position' => ['label' => 'Thứ tự hiển thị', 'kind' => 'number', 'hint' => 'Số nhỏ hiển thị trước; 3 công trình đã bàn giao đầu tiên hiện ở trang chủ.'],
             ] + $common],
+            'posts' => ['model' => Post::class, 'title' => 'Tin tức – Kiến thức', 'fields' => [
+                'title' => ['label' => 'Tiêu đề', 'kind' => 'text'],
+                'slug' => ['label' => 'Đường dẫn (slug)', 'kind' => 'slug', 'hint' => 'Chữ thường, số, dấu gạch ngang. Ví dụ: giay-phep-moi-truong'],
+                'category' => ['label' => 'Chuyên mục', 'kind' => 'select', 'options' => Roles::POST_CATEGORIES],
+                'excerpt' => ['label' => 'Tóm tắt', 'kind' => 'textarea', 'max' => 300],
+                'body' => ['label' => 'Nội dung', 'kind' => 'textarea', 'max' => 20000, 'hint' => 'Mỗi đoạn cách nhau một dòng trống. Dòng bắt đầu bằng "## " là tiêu đề mục, "- " là gạch đầu dòng.'],
+                'published' => $common['published'],
+            ]],
         ];
     }
 }

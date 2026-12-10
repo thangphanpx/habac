@@ -8,10 +8,16 @@ Route::controller(SiteController::class)->group(function () {
     Route::get('/', 'home');
     Route::get('/gioi-thieu', 'about');
     Route::get('/dich-vu', 'services');
+    // Hai dịch vụ của bản cũ nay nằm trong trang Công nghệ xử lý.
+    Route::permanentRedirect('/dich-vu/xu-ly-nuoc-thai-sinh-hoat', '/cong-nghe');
+    Route::permanentRedirect('/dich-vu/xu-ly-nuoc-thai-cong-nghiep', '/cong-nghe');
     Route::get('/dich-vu/{slug}', 'service')->where('slug', '[a-z0-9-]+');
     Route::get('/thiet-bi', 'products');
     Route::get('/thiet-bi/{slug}', 'product')->where('slug', '[a-z0-9-]+');
+    Route::get('/cong-nghe', 'technology');
     Route::get('/du-an', 'projects');
+    Route::get('/tin-tuc', 'posts');
+    Route::get('/tin-tuc/{slug}', 'post')->where('slug', '[a-z0-9-]+');
     Route::get('/lien-he', 'contact');
     Route::post('/lien-he', 'storeInquiry')->middleware('throttle:contact');
 });
@@ -31,7 +37,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         Route::middleware('can:content')->controller(Admin\ContentController::class)
-            ->whereIn('type', ['services', 'products', 'projects'])->group(function () {
+            ->whereIn('type', ['services', 'products', 'projects', 'posts'])->group(function () {
                 Route::get('{type}', 'index')->name('content');
                 Route::get('{type}/create', 'create');
                 Route::post('{type}', 'store');

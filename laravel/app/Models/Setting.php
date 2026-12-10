@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-/** Thông tin công ty dạng key/value: company, address, phone, email. */
+/** Thông tin công ty dạng key/value. */
 #[Fillable(['key', 'value'])]
 class Setting extends Model
 {
-    public const KEYS = ['company', 'address', 'phone', 'email'];
+    public const KEYS = ['company', 'address', 'phone', 'phone2', 'email', 'tax_code'];
 
     protected $primaryKey = 'key';
 

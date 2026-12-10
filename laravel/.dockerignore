@@ -1,0 +1,18 @@
+.env*
+.git*
+vendor
+node_modules
+tests
+docker
+docker-compose.yml
+compose.prod.yml
+deploy.sh
+phpunit.xml
+.phpunit*
+README.md
+# Cache sinh ra lúc chạy thử trên máy (có cả package dev), image phải tự tạo lại.
+bootstrap/cache/*.php
+storage/framework/views/*.php
+storage/logs/*.log
+public/uploads/*
+!public/uploads/.htaccess

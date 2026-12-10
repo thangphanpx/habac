@@ -23,7 +23,7 @@ class LegacyUrlTest extends TestCase
     {
         return [
             ['/nganhaec.com/sanpham/48920/may-khuay.html', '/thiet-bi/may-khuay'],
-            ['/dichvu/3727/thiet-ke-he-thong-xu-ly-nuoc-thai-cong-nghiep.html', '/dich-vu/xu-ly-nuoc-thai-cong-nghiep'],
+            ['/dichvu/3727/thiet-ke-he-thong-xu-ly-nuoc-thai-cong-nghiep.html', '/cong-nghe'],
             ['/nganhaec.com/nganh/14564/tu-van-ho-so-moi-truong.html', '/dich-vu/tu-van-ho-so-moi-truong'],
             ['/gioithieu-2.html', '/gioi-thieu'],
             ['/nganhaec.com/nhomnganh/604/thiet-bi-xu-ly-nuoc-thiet-bi-moi-truong.html', '/thiet-bi'],

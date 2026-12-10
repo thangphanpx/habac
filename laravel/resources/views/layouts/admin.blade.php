@@ -17,7 +17,7 @@
 <nav class="sidebar" aria-label="Quản trị">
 <div class="brand">Ngân Hà · Quản trị</div>
 @can('inquiries'){!! $link('/admin/inquiries', 'Yêu cầu tư vấn') !!}@endcan
-@can('content'){!! $link('/admin/services', 'Dịch vụ') !!}{!! $link('/admin/products', 'Thiết bị') !!}{!! $link('/admin/projects', 'Công trình') !!}@endcan
+@can('content'){!! $link('/admin/services', 'Dịch vụ') !!}{!! $link('/admin/products', 'Thiết bị') !!}{!! $link('/admin/projects', 'Dự án') !!}{!! $link('/admin/posts', 'Tin tức') !!}@endcan
 @can('settings'){!! $link('/admin/settings', 'Thông tin công ty') !!}@endcan
 @can('users'){!! $link('/admin/users', 'Người dùng') !!}@endcan
 {!! $link('/admin/account', 'Tài khoản của tôi') !!}

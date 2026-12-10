@@ -1,0 +1,1 @@
+<article class="card post-card"><small>{{ \App\Support\Roles::POST_CATEGORIES[$post->category] ?? $post->category }}</small><h3>{{ $post->title }}</h3><p>{{ $post->excerpt }}</p><a class="link" href="/tin-tuc/{{ $post->slug }}" aria-label="Đọc bài: {{ $post->title }}">Đọc bài {{ icon() }}</a></article>

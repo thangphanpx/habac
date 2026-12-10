@@ -39,7 +39,7 @@
 @break
 @default
 <label class="field">{{ $field['label'] }}
-@if ($field['kind'] === 'textarea')<textarea name="{{ $name }}" required>{{ $current }}</textarea>
+@if ($field['kind'] === 'textarea')<textarea name="{{ $name }}" maxlength="{{ $field['max'] ?? 2000 }}" @if (($field['max'] ?? 0) > 2000) rows="18" @endif required>{{ $current }}</textarea>
 @elseif ($field['kind'] === 'lines')<textarea name="{{ $name }}" rows="6">{{ $current }}</textarea>
 @elseif ($field['kind'] === 'number')<input type="number" name="{{ $name }}" min="0" max="9999" value="{{ $current }}" required>
 @elseif ($field['kind'] === 'select')<select name="{{ $name }}">@foreach ($field['options'] as $key => $label)<option value="{{ $key }}" @selected($current === $key)>{{ $label }}</option>@endforeach</select>

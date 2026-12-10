@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Inquiry;
+use App\Models\Post;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +26,7 @@ class PublicSiteTest extends TestCase
 
     public static function publicPages(): array
     {
-        return [['/'], ['/gioi-thieu'], ['/dich-vu'], ['/dich-vu/xu-ly-nuoc-thai-sinh-hoat'], ['/thiet-bi'], ['/thiet-bi/may-khuay'], ['/du-an'], ['/lien-he']];
+        return [['/'], ['/gioi-thieu'], ['/dich-vu'], ['/dich-vu/tu-van-ho-so-moi-truong'], ['/cong-nghe'], ['/thiet-bi'], ['/thiet-bi/may-khuay'], ['/du-an'], ['/tin-tuc'], ['/tin-tuc/doc-dung-quy-chuan-nuoc-thai'], ['/lien-he']];
     }
 
     #[Test]
@@ -44,9 +45,53 @@ class PublicSiteTest extends TestCase
     #[Test]
     public function unpublished_service_is_hidden(): void
     {
-        Service::where('slug', 'xu-ly-nuoc-thai-sinh-hoat')->update(['published' => false]);
+        Service::where('slug', 'tu-van-ho-so-moi-truong')->update(['published' => false]);
 
-        $this->get('/dich-vu/xu-ly-nuoc-thai-sinh-hoat')->assertNotFound();
+        $this->get('/dich-vu/tu-van-ho-so-moi-truong')->assertNotFound();
+    }
+
+    #[Test]
+    public function removed_service_url_redirects_to_technology_page(): void
+    {
+        $this->get('/dich-vu/xu-ly-nuoc-thai-sinh-hoat')->assertStatus(301)->assertRedirect('/cong-nghe');
+    }
+
+    #[Test]
+    public function home_shows_delivered_projects_ongoing_list_and_latest_posts(): void
+    {
+        $this->get('/')
+            ->assertSee('Công ty TNHH Sunrise Apparel Việt Nam')
+            ->assertSee('250 m³/ngày đêm')
+            ->assertSee('Hợp tác xã Đầu tư xây dựng, quản lý và khai thác chợ Lộc Hà')
+            ->assertSee('Doanh nghiệp nào phải có giấy phép môi trường?');
+    }
+
+    #[Test]
+    public function projects_page_keeps_ongoing_projects_out_of_the_photo_gallery(): void
+    {
+        $response = $this->get('/du-an');
+
+        $response->assertSee('Công ty Cổ phần Gạch Thanh Uyên')->assertSee('12 hình ảnh');
+        $this->assertSame(12, substr_count($response->getContent(), 'class="gallery-item"'));
+    }
+
+    #[Test]
+    public function unpublished_post_is_hidden(): void
+    {
+        Post::where('slug', 'doc-dung-quy-chuan-nuoc-thai')->update(['published' => false]);
+
+        $this->get('/tin-tuc/doc-dung-quy-chuan-nuoc-thai')->assertNotFound();
+        $this->get('/tin-tuc')->assertDontSee('Đọc đúng quy chuẩn nước thải');
+    }
+
+    #[Test]
+    public function post_body_renders_markdown_and_escapes_html(): void
+    {
+        Post::where('slug', 'doc-dung-quy-chuan-nuoc-thai')->update(['body' => "## Mục một\n\n<script>alert(1)</script>"]);
+
+        $this->get('/tin-tuc/doc-dung-quy-chuan-nuoc-thai')
+            ->assertSee('<h2>Mục một</h2>', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
     }
 
     #[Test]

@@ -41,8 +41,7 @@ final class LegacyUrl
             str_contains($path, 'sanpham/') => "/thiet-bi/{$name}",
             str_contains($name, 'thiet-bi-') => '/thiet-bi',
             str_contains($name, 'tu-van-') => '/dich-vu/tu-van-ho-so-moi-truong',
-            str_contains($name, 'cong-nghiep') => '/dich-vu/xu-ly-nuoc-thai-cong-nghiep',
-            str_contains($name, 'sinh-hoat') => '/dich-vu/xu-ly-nuoc-thai-sinh-hoat',
+            str_contains($name, 'cong-nghiep'), str_contains($name, 'sinh-hoat') => '/cong-nghe',
             default => '/dich-vu',
         };
     }

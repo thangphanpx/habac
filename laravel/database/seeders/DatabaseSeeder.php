@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
@@ -14,18 +15,22 @@ use RuntimeException;
 class DatabaseSeeder extends Seeder
 {
     private const SERVICES = [
-        ['slug' => 'xu-ly-nuoc-thai-sinh-hoat', 'title' => 'Nước thải sinh hoạt', 'subtitle' => 'Thiết kế và thi công', 'image' => 'plant',
-            'intro' => 'Giải pháp xử lý nước thải cho khu dân cư, tòa nhà, cơ sở dịch vụ và công trình công cộng.',
-            'description' => 'Khảo sát nguồn thải, lựa chọn công nghệ và bố trí hệ thống theo mặt bằng thực tế. Đồng hành từ thiết kế đến lắp đặt, chạy thử và hướng dẫn vận hành.',
-            'scope' => ['Khảo sát lưu lượng và đặc tính nước thải', 'Đề xuất công nghệ và phương án bố trí', 'Thiết kế công nghệ, xây dựng và hệ thống điện', 'Thi công, lắp đặt thiết bị và đường ống', 'Chạy thử và hiệu chỉnh hệ thống', 'Bàn giao tài liệu và hướng dẫn vận hành']],
-        ['slug' => 'xu-ly-nuoc-thai-cong-nghiep', 'title' => 'Nước thải công nghiệp', 'subtitle' => 'Thiết kế và thi công', 'image' => 'hero',
-            'intro' => 'Thiết kế hệ thống xử lý nước thải phù hợp với quy trình sản xuất và đặc tính nguồn thải của nhà máy.',
-            'description' => 'Phân tích yêu cầu công nghệ, công suất và điều kiện xây dựng. Kết hợp các công đoạn xử lý phù hợp, chú trọng khả năng vận hành và bảo trì lâu dài.',
-            'scope' => ['Khảo sát quy trình sản xuất và nguồn thải', 'Đánh giá yêu cầu xử lý và công suất', 'Lựa chọn giải pháp sinh học, hóa lý phù hợp', 'Thiết kế và thi công các hạng mục xử lý', 'Lắp đặt thiết bị và tủ điều khiển', 'Chạy thử, bàn giao và hỗ trợ kỹ thuật']],
-        ['slug' => 'tu-van-ho-so-moi-truong', 'title' => 'Hồ sơ môi trường', 'subtitle' => 'Tư vấn và đồng hành', 'image' => 'consulting',
-            'intro' => 'Hỗ trợ doanh nghiệp rà soát nhu cầu, chuẩn bị thông tin và triển khai hồ sơ môi trường theo từng dự án.',
-            'description' => 'Tiếp nhận thông tin về loại hình hoạt động, quy mô và hiện trạng dự án. Làm rõ phạm vi công việc, tài liệu cần chuẩn bị và kế hoạch phối hợp trước khi triển khai.',
-            'scope' => ['Tiếp nhận thông tin và rà soát nhu cầu', 'Tư vấn danh mục tài liệu cần chuẩn bị', 'Khảo sát thực tế tại cơ sở', 'Hỗ trợ xây dựng và hoàn thiện hồ sơ', 'Phối hợp giải trình, bổ sung thông tin', 'Bàn giao và hướng dẫn quản lý hồ sơ']],
+        ['slug' => 'tu-van-ho-so-moi-truong', 'title' => 'Tư vấn hồ sơ môi trường', 'subtitle' => 'Tư vấn', 'image' => 'consulting',
+            'intro' => 'Lập và hoàn thiện hồ sơ môi trường theo quy định cho từng dự án.',
+            'description' => 'Ngân Hà tiếp nhận thông tin về loại hình hoạt động, quy mô và hiện trạng dự án, xác định hồ sơ cần lập, rồi phối hợp với doanh nghiệp từ khảo sát đến khi được phê duyệt.',
+            'scope' => ['Giấy phép môi trường', 'Báo cáo đánh giá tác động môi trường (ĐTM)', 'Báo cáo vận hành thử nghiệm, quan trắc định kỳ', 'Hồ sơ đề xuất chấp thuận chủ trương đầu tư', 'Hồ sơ thăm dò, khai thác nước dưới đất và khoáng sản', 'Phối hợp giải trình, bổ sung theo yêu cầu thẩm định']],
+        ['slug' => 'thiet-ke-he-thong', 'title' => 'Thiết kế hệ thống', 'subtitle' => 'Thiết kế', 'image' => 'system',
+            'intro' => 'Lựa chọn công nghệ theo đặc tính nguồn thải và mặt bằng thực tế.',
+            'description' => 'Mỗi phương án bắt đầu từ khảo sát lưu lượng, thành phần ô nhiễm và điều kiện xây dựng. Hồ sơ thiết kế gồm công nghệ, kết cấu và điện điều khiển, đủ để thẩm định và thi công.',
+            'scope' => ['Xử lý nước thải sinh hoạt, công nghiệp, bệnh viện', 'Xử lý nước cấp sinh hoạt và sản xuất', 'Xử lý khí thải lò hơi, bụi nhà xưởng', 'Thiết kế công nghệ, xây dựng và hệ thống điện điều khiển', 'Bản vẽ, thuyết minh và dự toán phục vụ thẩm định']],
+        ['slug' => 'thi-cong-lap-dat', 'title' => 'Thi công, lắp đặt', 'subtitle' => 'Thi công', 'image' => 'construction',
+            'intro' => 'Xây dựng trạm xử lý, cung cấp và lắp đặt thiết bị đồng bộ.',
+            'description' => 'Ngân Hà chủ động trọn chuỗi thiết kế, chế tạo, lắp đặt và chuyển giao. Công trình được thi công theo phương án đã duyệt, có chạy thử và hiệu chỉnh trước khi nghiệm thu.',
+            'scope' => ['Trạm xử lý bê tông cốt thép, cụm thiết bị', 'Trạm quan trắc tự động, liên tục', 'Khoan thăm dò, khai thác nước dưới đất', 'Lắp đặt thiết bị, đường ống và tủ điện điều khiển', 'Chạy thử, hiệu chỉnh và nghiệm thu']],
+        ['slug' => 'van-hanh-bao-tri', 'title' => 'Vận hành, bảo trì', 'subtitle' => 'Vận hành', 'image' => 'control',
+            'intro' => 'Giữ hệ thống chạy ổn định sau khi bàn giao.',
+            'description' => 'Sau bàn giao, Ngân Hà hướng dẫn người vận hành, bảo trì định kỳ và xử lý sự cố. Hệ thống cũ không còn đáp ứng có thể được cải tạo, nâng cấp thay vì xây mới.',
+            'scope' => ['Chạy thử, chuyển giao công nghệ', 'Bảo trì, bảo dưỡng, sửa chữa định kỳ', 'Cải tạo, nâng cấp hệ thống hiện hữu', 'Hướng dẫn và đào tạo nhân sự vận hành', 'Cung cấp vật tư, hóa chất tiêu hao']],
     ];
 
     private const PRODUCTS = [
@@ -36,7 +41,26 @@ class DatabaseSeeder extends Seeder
         ['slug' => 'bom-chim-nuoc-thai', 'title' => 'Bơm chìm nước thải', 'use_text' => 'Thu gom và vận chuyển nước thải', 'body' => 'Thiết bị bơm làm việc ngập trong chất lỏng tại hố thu hoặc bể chứa. Chọn bơm dựa trên lưu lượng, cột áp và đặc tính tạp chất trong nước thải.', 'criteria' => ['Lưu lượng và cột áp yêu cầu', 'Kích thước và tính chất tạp chất', 'Độ sâu lắp đặt và chế độ điều khiển']],
     ];
 
-    private const PROJECTS = [
+    /** [ảnh, tên hạng mục, chủ đầu tư, công suất, công nghệ, quy chuẩn đầu ra, phạm vi công việc] */
+    private const DONE_PROJECTS = [
+        ['sunrise', 'Hệ thống xử lý nước thải sinh hoạt', 'Công ty TNHH Sunrise Apparel Việt Nam', '250 m³/ngày đêm', 'AO-MBBR', 'Mức B, QCVN 14:2008/BTNMT', 'Tư vấn thiết kế, cung cấp thiết bị, lắp đặt, vận hành, chuyển giao công nghệ.'],
+        ['thanhtrung', 'Hệ thống xử lý nước thải', 'Công ty TNHH Vận tải và Thương mại dịch vụ Thành Trung', '60 m³/ngày đêm', 'AO-MBBR, trạm BTCT', 'Mức B, QCVN 40:2011/BTNMT', 'Tư vấn thiết kế, xây dựng, cung cấp thiết bị, lắp đặt, vận hành, chuyển giao công nghệ.'],
+        ['catphu', 'Hệ thống xử lý nước thải sinh hoạt', 'Chi nhánh Công ty TNHH Liên doanh Cát Phú Quảng Ninh – Phú Thọ', '5 m³/ngày đêm', 'AO-MBBR, trạm BTCT', 'Mức B, QCVN 14:2008/BTNMT', 'Tư vấn thiết kế, xây dựng, cung cấp thiết bị, lắp đặt, vận hành, chuyển giao công nghệ.'],
+        ['khithai', 'Hệ thống xử lý khí thải', 'Công ty Cổ phần Gạch Thanh Uyên', '', '', '', ''],
+    ];
+
+    /** [tên hạng mục, chủ đầu tư] */
+    private const ONGOING_PROJECTS = [
+        ['Hệ thống xử lý nước thải 250 m³/ngày đêm, giai đoạn 2', 'Công ty Sunrise Apparel'],
+        ['Hệ thống xử lý nước thải 50 m³/ngày đêm', 'Hợp tác xã Đầu tư xây dựng, quản lý và khai thác chợ Lộc Hà'],
+        ['Hệ thống xử lý khí thải nhà máy', 'Công ty TNHH DSBR ViNA'],
+        ['Hệ thống xử lý nước thải sản xuất 50 m³/ngày đêm', 'Công ty TNHH Hanyang Digitech Vina'],
+        ['Thiết kế, xin cấp phép xây dựng nhà kho và nhà xe', 'Công ty TNHH Hanyang Digitech Vina'],
+        ['Hệ thống xử lý nước thải sinh hoạt 80 m³/ngày đêm', 'Dự án Công ty Cổ phần Nguyễn Đạt'],
+    ];
+
+    /** Ảnh thư viện: [ảnh, tiêu đề, mô tả, nhóm] */
+    private const PHOTOS = [
         ['hero', 'Hệ thống xử lý nước thải', 'Công trình xử lý và bể công nghệ', 'water'],
         ['industrial', 'Trạm xử lý tại nhà máy', 'Hạ tầng xử lý nước thải công nghiệp', 'water'],
         ['filtration', 'Cụm lọc và đường ống', 'Lắp đặt thiết bị xử lý nước', 'equipment'],
@@ -51,11 +75,94 @@ class DatabaseSeeder extends Seeder
         ['aeration', 'Vận hành bể công nghệ', 'Hệ thống tại công trình thực tế', 'water'],
     ];
 
+    /** Bài viết mẫu, cần công ty rà soát trước khi đưa lên website chính thức. Bài cuối danh sách hiển thị đầu tiên. */
+    private const POSTS = [
+        ['slug' => 'ao-mbbr-nguyen-ly-va-truong-hop-ap-dung', 'category' => 'tech',
+            'title' => 'AO-MBBR: nguyên lý và trường hợp nên áp dụng',
+            'excerpt' => 'Vì sao công nghệ này phù hợp với trạm công suất nhỏ và vừa, diện tích hạn chế.',
+            'body' => <<<'MD'
+            AO-MBBR là công nghệ xử lý nước thải bằng vi sinh, kết hợp hai ngăn thiếu khí (Anoxic) và hiếu khí (Oxic) với giá thể vi sinh di động (MBBR).
+
+            ## Nguyên lý
+
+            - **Ngăn thiếu khí:** vi sinh vật khử nitrat thành khí nitơ, giúp giảm tổng nitơ trong nước thải.
+            - **Ngăn hiếu khí:** vi sinh vật bám trên giá thể nhựa chuyển động trong bể, phân hủy chất hữu cơ và chuyển amoni thành nitrat.
+            - **Tuần hoàn:** một phần nước sau ngăn hiếu khí được bơm về ngăn thiếu khí để tiếp tục khử nitrat.
+
+            ## Ưu điểm
+
+            - Mật độ vi sinh cao nên thể tích bể nhỏ hơn so với bùn hoạt tính truyền thống.
+            - Chịu được dao động về lưu lượng và tải lượng ô nhiễm.
+            - Vận hành đơn giản, phù hợp cơ sở không có nhân sự chuyên trách.
+
+            ## Khi nào nên áp dụng
+
+            Công nghệ phù hợp với nước thải sinh hoạt và nước thải có chất hữu cơ dễ phân hủy, công suất nhỏ và vừa, nơi diện tích xây dựng hạn chế. Ngân Hà đã áp dụng AO-MBBR cho các trạm từ 5 đến 250 m³/ngày đêm.
+
+            Với nước thải có kim loại, độ màu cao hoặc chất khó phân hủy, cần thêm công đoạn hóa lý trước hoặc sau xử lý sinh học. Công nghệ cụ thể được chọn sau khi khảo sát nguồn thải.
+            MD],
+        ['slug' => 'doc-dung-quy-chuan-nuoc-thai', 'category' => 'standard',
+            'title' => 'Đọc đúng quy chuẩn nước thải áp dụng cho cơ sở của bạn',
+            'excerpt' => 'Phân biệt quy chuẩn cho nước thải sinh hoạt và công nghiệp, cột A và cột B.',
+            'body' => <<<'MD'
+            Trước khi thiết kế hệ thống xử lý, cần xác định nước thải của cơ sở phải đạt quy chuẩn nào. Đây là căn cứ để chọn công nghệ và cũng là giới hạn ghi trong giấy phép môi trường.
+
+            ## Hai quy chuẩn thường gặp
+
+            - **QCVN 14:2008/BTNMT** áp dụng cho nước thải sinh hoạt.
+            - **QCVN 40:2011/BTNMT** áp dụng cho nước thải công nghiệp.
+
+            Một số ngành có quy chuẩn riêng, ví dụ nước thải y tế, dệt nhuộm, chế biến thủy sản.
+
+            ## Cột A và cột B
+
+            - **Cột A:** nước thải xả vào nguồn nước được dùng cho mục đích cấp nước sinh hoạt.
+            - **Cột B:** nước thải xả vào nguồn nước không dùng cho mục đích cấp nước sinh hoạt.
+
+            Giá trị tối đa cho phép còn được nhân với các hệ số theo quy mô cơ sở, lưu lượng xả và nguồn tiếp nhận, nên hai cơ sở cùng cột vẫn có thể có giới hạn khác nhau.
+
+            ## Lưu ý về phiên bản quy chuẩn
+
+            Hai quy chuẩn trên đã có phiên bản mới ban hành năm 2025 (QCVN 14:2025/BTNMT và QCVN 40:2025/BTNMT), áp dụng theo lộ trình chuyển tiếp. Cơ sở đang hoạt động cần đối chiếu quy chuẩn ghi trong giấy phép môi trường của mình và thời hạn phải đáp ứng quy chuẩn mới.
+
+            Bài viết mang tính tham khảo. Hãy liên hệ Ngân Hà để được rà soát theo hồ sơ cụ thể của cơ sở.
+            MD],
+        ['slug' => 'doanh-nghiep-nao-phai-co-giay-phep-moi-truong', 'category' => 'law',
+            'title' => 'Doanh nghiệp nào phải có giấy phép môi trường?',
+            'excerpt' => 'Cách xác định đối tượng, thời điểm phải có giấy phép và hồ sơ cần chuẩn bị.',
+            'body' => <<<'MD'
+            Giấy phép môi trường là văn bản cho phép cơ sở xả chất thải ra môi trường, kèm theo các yêu cầu và điều kiện về bảo vệ môi trường. Luật Bảo vệ môi trường 2020 có hiệu lực từ ngày 01/01/2022.
+
+            ## Đối tượng phải có giấy phép
+
+            Theo Điều 39 của Luật, giấy phép môi trường áp dụng cho:
+
+            - Dự án đầu tư nhóm I, II và III có phát sinh nước thải, bụi, khí thải xả ra môi trường phải được xử lý, hoặc phát sinh chất thải nguy hại phải được quản lý theo quy định, khi đi vào vận hành chính thức.
+            - Cơ sở, khu sản xuất, kinh doanh, dịch vụ tập trung, cụm công nghiệp đã hoạt động trước ngày Luật có hiệu lực và có tiêu chí về môi trường tương tự.
+
+            Dự án, cơ sở có phát sinh chất thải nhưng không thuộc diện trên thường thực hiện đăng ký môi trường.
+
+            ## Thời điểm cần có giấy phép
+
+            Dự án thuộc diện phải lập báo cáo đánh giá tác động môi trường (ĐTM) cần có giấy phép môi trường trước khi vận hành thử nghiệm công trình xử lý chất thải. Với các trường hợp khác, thời điểm phụ thuộc vào loại dự án và thủ tục xây dựng, cần xác định theo từng hồ sơ.
+
+            ## Cần chuẩn bị gì
+
+            - Hồ sơ pháp lý của dự án và các quyết định, văn bản môi trường đã có.
+            - Thông tin về quy mô, công suất, nguyên liệu, hóa chất sử dụng.
+            - Hồ sơ thiết kế và hoàn công các công trình xử lý nước thải, khí thải, lưu giữ chất thải.
+
+            Quy định chi tiết nằm trong các nghị định, thông tư hướng dẫn và có thể được sửa đổi. Bài viết mang tính tham khảo; hãy liên hệ Ngân Hà để được rà soát theo trường hợp cụ thể.
+            MD],
+    ];
+
     private const SETTINGS = [
         'company' => 'Công ty TNHH Môi trường và Xây dựng Ngân Hà',
         'address' => 'Số 15, ngách 27, ngõ 302, đường 416, Kim Sơn, Sơn Tây, Hà Nội',
         'phone' => '0987 810 694',
+        'phone2' => '0969 186 600',
         'email' => 'nganhaec@gmail.com',
+        'tax_code' => '0110717054',
     ];
 
     public function run(): void
@@ -79,8 +186,21 @@ class DatabaseSeeder extends Seeder
         }
 
         if (Project::count() === 0) {
-            foreach (self::PROJECTS as $position => [$name, $title, $description, $category]) {
-                Project::create(['image' => $image($name)] + compact('title', 'description', 'category', 'position'));
+            $position = 0;
+            foreach (self::DONE_PROJECTS as [$name, $title, $client, $capacity, $technology, $standard, $description]) {
+                Project::create(['image' => $image($name), 'category' => 'done', 'position' => $position++] + compact('title', 'client', 'capacity', 'technology', 'standard', 'description'));
+            }
+            foreach (self::ONGOING_PROJECTS as [$title, $client]) {
+                Project::create(['image' => $image('construction'), 'category' => 'ongoing', 'position' => $position++] + compact('title', 'client'));
+            }
+            foreach (self::PHOTOS as [$name, $title, $description, $category]) {
+                Project::create(['image' => $image($name), 'position' => $position++] + compact('title', 'description', 'category'));
+            }
+        }
+
+        if (Post::count() === 0) {
+            foreach (self::POSTS as $post) {
+                Post::create($post);
             }
         }
 

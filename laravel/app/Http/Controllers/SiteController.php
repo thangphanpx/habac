@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
@@ -19,8 +20,9 @@ class SiteController extends Controller
     {
         return view('site.home', [
             'services' => Service::visible()->get(),
-            'products' => Product::visible()->get(),
-            'projects' => Project::visible()->limit(3)->get(),
+            'projects' => Project::visible()->where('category', 'done')->limit(3)->get(),
+            'ongoing' => Project::visible()->where('category', 'ongoing')->get(),
+            'posts' => Post::visible()->limit(3)->get(),
         ]);
     }
 
@@ -49,17 +51,36 @@ class SiteController extends Controller
         return view('site.product', ['product' => Product::where('published', true)->where('slug', $slug)->firstOrFail()]);
     }
 
-    public function projects(): View
+    public function technology(): View
     {
-        return view('site.projects', ['projects' => Project::visible()->get(), 'categories' => Roles::PROJECT_CATEGORIES]);
+        return view('site.technology');
     }
 
-    public function contact(Request $request): View
+    public function projects(): View
     {
-        return view('site.contact', [
-            'topics' => Roles::CONTACT_TOPICS,
-            'selectedTopic' => $request->query('dich-vu'),
+        $projects = Project::visible()->get();
+
+        return view('site.projects', [
+            'done' => $projects->where('category', 'done'),
+            'ongoing' => $projects->where('category', 'ongoing'),
+            'photos' => $projects->whereIn('category', array_keys(Roles::GALLERY_CATEGORIES)),
+            'categories' => Roles::GALLERY_CATEGORIES,
         ]);
+    }
+
+    public function posts(): View
+    {
+        return view('site.posts', ['posts' => Post::visible()->get()]);
+    }
+
+    public function post(string $slug): View
+    {
+        return view('site.post', ['post' => Post::where('published', true)->where('slug', $slug)->firstOrFail()]);
+    }
+
+    public function contact(): View
+    {
+        return view('site.contact');
     }
 
     public function storeInquiry(Request $request): RedirectResponse
