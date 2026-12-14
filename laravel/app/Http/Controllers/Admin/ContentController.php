@@ -66,7 +66,7 @@ class ContentController extends Controller
             $rules[$name] = match ($field['kind']) {
                 'text' => [($field['optional'] ?? false) ? 'nullable' : 'required', 'string', 'max:200'],
                 'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique($table, 'slug')->ignore($row?->getKey())],
-                'textarea' => ['required', 'string', 'max:'.($field['max'] ?? 2000)],
+                'textarea' => [($field['optional'] ?? false) ? 'nullable' : 'required', 'string', 'max:'.($field['max'] ?? 2000)],
                 'lines' => ['nullable', 'string', 'max:6000'],
                 'number' => ['required', 'integer', 'min:0', 'max:9999'],
                 'checkbox' => ['nullable', 'boolean'],

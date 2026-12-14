@@ -32,7 +32,7 @@
   filterButtons.forEach(button => button.addEventListener('click', () => {
     filterButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     galleryItems.forEach(item => { item.hidden = button.dataset.filter !== 'all' && item.dataset.category !== button.dataset.filter; });
-    if (status) status.textContent = `${galleryItems.filter(item => !item.hidden).length} hình ảnh · ${button.textContent.trim()}`;
+    if (status) status.textContent = `${galleryItems.filter(item => !item.hidden).length} ${status.dataset.unit} · ${button.textContent.trim()}`;
   }));
 
   const dialog = document.querySelector('.lightbox');

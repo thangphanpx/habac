@@ -125,6 +125,18 @@ class AdminContentTest extends TestCase
     }
 
     #[Test]
+    public function english_fields_are_saved_and_shown_only_on_the_english_site(): void
+    {
+        $service = ['title_en' => 'Test service', 'intro_en' => 'English intro', 'scope_en' => "Step one\n\n  Step two  "] + self::SERVICE;
+
+        $this->post('/admin/services', $service)->assertRedirect('/admin/services');
+
+        $this->assertSame(['Step one', 'Step two'], Service::sole()->scope_en);
+        $this->get('/en/dich-vu/dich-vu-thu')->assertOk()->assertSee('Test service')->assertSee('English intro')->assertSee('Step two')->assertDontSee('Dịch vụ thử');
+        $this->get('/dich-vu/dich-vu-thu')->assertSee('Dịch vụ thử')->assertDontSee('English intro');
+    }
+
+    #[Test]
     public function delivered_project_shows_its_specifications_on_projects_page(): void
     {
         $project = ['category' => 'done', 'title' => 'Hệ thống thử', 'client' => 'Công ty Thử', 'capacity' => '99 m³/ngày đêm', 'technology' => 'MBR', 'standard' => '',

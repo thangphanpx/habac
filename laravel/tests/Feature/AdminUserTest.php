@@ -81,4 +81,13 @@ class AdminUserTest extends TestCase
         $this->get('/lien-he')->assertSee('0900 000 111')->assertSee('tel:0900000111', false);
         $this->assertSame('lh@nganha.vn', Setting::values()['email']);
     }
+
+    #[Test]
+    public function english_company_name_and_address_appear_only_on_the_english_site(): void
+    {
+        $this->put('/admin/settings', ['company' => 'Ngân Hà', 'company_en' => 'Ngan Ha Co', 'address' => 'Hà Nội', 'address_en' => 'Hanoi City', 'phone' => '0900 000 111', 'email' => 'lh@nganha.vn']);
+
+        $this->get('/en/lien-he')->assertSee('Hanoi City')->assertDontSee('Hà Nội');
+        $this->get('/lien-he')->assertSee('Hà Nội')->assertDontSee('Hanoi City');
+    }
 }

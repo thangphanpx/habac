@@ -89,7 +89,7 @@ class SiteController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
                 if (! preg_match('/^\d{9,15}$/', preg_replace('/[\s().+-]/', '', (string) $value))) {
-                    $fail('Số điện thoại cần có từ 9 đến 15 chữ số.');
+                    $fail(__('Số điện thoại cần có từ 9 đến 15 chữ số.'));
                 }
             }],
             'email' => ['nullable', 'email', 'max:160'],
@@ -102,7 +102,7 @@ class SiteController extends Controller
             Inquiry::create(['email' => $data['email'] ?? '', 'message' => $data['message'] ?? ''] + $data);
         }
 
-        return redirect('/lien-he#lien-he-form')->with('sent', true);
+        return redirect(lurl('/lien-he').'#lien-he-form')->with('sent', true);
     }
 
     /** URL không khớp route nào: chuyển hướng 301 nếu là URL cũ, ngược lại 404. */

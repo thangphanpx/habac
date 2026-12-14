@@ -21,10 +21,18 @@ class AppServiceProvider extends ServiceProvider
         }
 
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinutes(10, 5)->by($request->ip())
-            ->response(fn () => redirect('/lien-he#lien-he-form')->withInput()
-                ->withErrors(['form' => 'Bạn gửi quá nhanh, vui lòng thử lại sau ít phút hoặc gọi điện trực tiếp.'])));
+            ->response(fn () => redirect(lurl('/lien-he').'#lien-he-form')->withInput()
+                ->withErrors(['form' => __('Bạn gửi quá nhanh, vui lòng thử lại sau ít phút hoặc gọi điện trực tiếp.')])));
 
         // Thông tin công ty dùng ở header/footer và vài trang; chỉ truy vấn một lần mỗi request.
-        View::composer(['layouts.site', 'site.*', 'errors::404'], fn ($view) => $view->with('site', once(fn () => Setting::values())));
+        View::composer(['layouts.site', 'site.*', 'errors::404'], function ($view) {
+            $site = once(fn () => Setting::values());
+            if (app()->getLocale() === 'en') {
+                foreach (['company', 'address'] as $key) {
+                    $site[$key] = $site["{$key}_en"] ?: $site[$key];
+                }
+            }
+            $view->with('site', $site);
+        });
     }
 }

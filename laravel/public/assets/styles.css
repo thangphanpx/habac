@@ -55,6 +55,10 @@ p { text-wrap: pretty; }
 .topbar a:hover { color: var(--white); }
 .topbar .icon { width: 15px; height: 15px; color: var(--orange-soft); }
 .topbar .motto { color: var(--orange-soft); font-weight: 600; letter-spacing: .04em; }
+.topbar-end { display: flex; align-items: center; gap: 20px; }
+.lang { display: flex; gap: 2px; }
+.lang a { padding-inline: 9px; border-radius: 6px; font-weight: 700; letter-spacing: .04em; }
+.lang a[aria-current] { background: rgba(255, 255, 255, .14); color: var(--white); }
 
 .site-header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px; }

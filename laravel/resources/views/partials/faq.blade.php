@@ -7,10 +7,10 @@
     ];
 @endphp
 <section class="section flush"><div class="wrap">
-<div class="head"><div><p class="eyebrow">Câu hỏi thường gặp</p><h2>Trước khi bắt đầu</h2></div><p>Một vài điều doanh nghiệp thường hỏi trước khi trao đổi cùng Ngân Hà.</p></div>
+<div class="head"><div><p class="eyebrow">{{ __('Câu hỏi thường gặp') }}</p><h2>{{ __('Trước khi bắt đầu') }}</h2></div><p>{{ __('Một vài điều doanh nghiệp thường hỏi trước khi trao đổi cùng Ngân Hà.') }}</p></div>
 <div class="faq">
 @foreach ($faqs as [$question, $answer])
-<details><summary>{{ $question }}</summary><p>{{ $answer }}</p></details>
+<details><summary>{{ __($question) }}</summary><p>{{ __($answer) }}</p></details>
 @endforeach
 </div>
 </div></section>

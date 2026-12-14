@@ -80,7 +80,8 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    // Cố định là vi: khóa dịch chính là câu tiếng Việt, nên thiếu bản dịch thì hiện đúng câu gốc, không rơi sang en.json.
+    'fallback_locale' => 'vi',
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

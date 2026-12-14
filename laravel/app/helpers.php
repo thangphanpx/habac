@@ -50,3 +50,25 @@ function phone_digits(string $phone): string
 {
     return preg_replace('/\D/', '', $phone);
 }
+
+/** Đường dẫn nội bộ theo ngôn ngữ hiện tại: tiếng Anh nằm dưới /en, tiếng Việt giữ nguyên. */
+function lurl(string $path = '/'): string
+{
+    if (app()->getLocale() !== 'en') {
+        return $path;
+    }
+
+    return $path === '/' ? '/en' : '/en'.$path;
+}
+
+/** Địa chỉ của trang hiện tại ở ngôn ngữ còn lại (giữ nguyên query string). */
+function lang_switch_url(): string
+{
+    $uri = request()->getRequestUri();
+    if (app()->getLocale() !== 'en') {
+        return $uri === '/' ? '/en' : '/en'.$uri;
+    }
+    $uri = preg_replace('#^/en(?=[/?]|$)#', '', $uri);
+
+    return str_starts_with($uri, '/') ? $uri : '/'.$uri;
+}

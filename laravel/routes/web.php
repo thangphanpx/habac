@@ -4,23 +4,26 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::controller(SiteController::class)->group(function () {
-    Route::get('/', 'home');
-    Route::get('/gioi-thieu', 'about');
-    Route::get('/dich-vu', 'services');
-    // Hai dịch vụ của bản cũ nay nằm trong trang Công nghệ xử lý.
-    Route::permanentRedirect('/dich-vu/xu-ly-nuoc-thai-sinh-hoat', '/cong-nghe');
-    Route::permanentRedirect('/dich-vu/xu-ly-nuoc-thai-cong-nghiep', '/cong-nghe');
-    Route::get('/dich-vu/{slug}', 'service')->where('slug', '[a-z0-9-]+');
-    Route::get('/thiet-bi', 'products');
-    Route::get('/thiet-bi/{slug}', 'product')->where('slug', '[a-z0-9-]+');
-    Route::get('/cong-nghe', 'technology');
-    Route::get('/du-an', 'projects');
-    Route::get('/tin-tuc', 'posts');
-    Route::get('/tin-tuc/{slug}', 'post')->where('slug', '[a-z0-9-]+');
-    Route::get('/lien-he', 'contact');
-    Route::post('/lien-he', 'storeInquiry')->middleware('throttle:contact');
-});
+// Tiếng Việt ở gốc, tiếng Anh dưới /en với cùng đường dẫn (SetLocale chọn ngôn ngữ theo tiền tố).
+foreach (['', 'en'] as $prefix) {
+    Route::prefix($prefix)->controller(SiteController::class)->group(function () use ($prefix) {
+        Route::get('/', 'home');
+        Route::get('/gioi-thieu', 'about');
+        Route::get('/dich-vu', 'services');
+        // Hai dịch vụ của bản cũ nay nằm trong trang Công nghệ xử lý.
+        Route::permanentRedirect('/dich-vu/xu-ly-nuoc-thai-sinh-hoat', "$prefix/cong-nghe");
+        Route::permanentRedirect('/dich-vu/xu-ly-nuoc-thai-cong-nghiep', "$prefix/cong-nghe");
+        Route::get('/dich-vu/{slug}', 'service')->where('slug', '[a-z0-9-]+');
+        Route::get('/thiet-bi', 'products');
+        Route::get('/thiet-bi/{slug}', 'product')->where('slug', '[a-z0-9-]+');
+        Route::get('/cong-nghe', 'technology');
+        Route::get('/du-an', 'projects');
+        Route::get('/tin-tuc', 'posts');
+        Route::get('/tin-tuc/{slug}', 'post')->where('slug', '[a-z0-9-]+');
+        Route::get('/lien-he', 'contact');
+        Route::post('/lien-he', 'storeInquiry')->middleware('throttle:contact');
+    });
+}
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [Admin\AuthController::class, 'show'])->name('login')->middleware('guest');

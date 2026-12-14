@@ -7,10 +7,10 @@
     ];
 @endphp
 <section class="section"><div class="wrap">
-<div class="head"><div><p class="eyebrow">Quy trình làm việc</p><h2>Rõ ràng từng bước</h2></div><p>Từ lần trao đổi đầu tiên đến khi hệ thống vận hành, doanh nghiệp luôn biết công trình đang ở đâu và bước tiếp theo là gì.</p></div>
+<div class="head"><div><p class="eyebrow">{{ __('Quy trình làm việc') }}</p><h2>{{ __('Rõ ràng từng bước') }}</h2></div><p>{{ __('Từ lần trao đổi đầu tiên đến khi hệ thống vận hành, doanh nghiệp luôn biết công trình đang ở đâu và bước tiếp theo là gì.') }}</p></div>
 <ol class="steps">
 @foreach ($stages as [$stageTitle, $stageText])
-<li><h3>{{ $stageTitle }}</h3><p>{{ $stageText }}</p></li>
+<li><h3>{{ __($stageTitle) }}</h3><p>{{ __($stageText) }}</p></li>
 @endforeach
 </ol>
 </div></section>

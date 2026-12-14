@@ -168,39 +168,41 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $image = fn (string $name) => "/assets/images/{$name}.webp";
+        $en = require __DIR__.'/english.php';
 
-        foreach (self::SETTINGS as $key => $value) {
+        foreach (self::SETTINGS + $en['settings'] as $key => $value) {
             Setting::firstOrCreate(['key' => $key], ['value' => $value]);
         }
 
         if (Service::count() === 0) {
             foreach (self::SERVICES as $position => $service) {
-                Service::create(['image' => $image($service['image']), 'position' => $position] + $service);
+                Service::create(['image' => $image($service['image']), 'position' => $position] + $service + ($en['services'][$service['slug']] ?? []));
             }
         }
 
         if (Product::count() === 0) {
             foreach (self::PRODUCTS as $position => $product) {
-                Product::create($product + ['image' => $image('pumps'), 'position' => $position]);
+                Product::create($product + ($en['products'][$product['slug']] ?? []) + ['image' => $image('pumps'), 'position' => $position]);
             }
         }
 
         if (Project::count() === 0) {
             $position = 0;
             foreach (self::DONE_PROJECTS as [$name, $title, $client, $capacity, $technology, $standard, $description]) {
-                Project::create(['image' => $image($name), 'category' => 'done', 'position' => $position++] + compact('title', 'client', 'capacity', 'technology', 'standard', 'description'));
+                Project::create(['image' => $image($name), 'category' => 'done', 'position' => $position++] + compact('title', 'client', 'capacity', 'technology', 'standard', 'description') + ($en['done'][$name] ?? []));
             }
-            foreach (self::ONGOING_PROJECTS as [$title, $client]) {
-                Project::create(['image' => $image('construction'), 'category' => 'ongoing', 'position' => $position++] + compact('title', 'client'));
+            foreach (self::ONGOING_PROJECTS as $i => [$title, $client]) {
+                Project::create(['image' => $image('construction'), 'category' => 'ongoing', 'position' => $position++, 'title_en' => $en['ongoing'][$i] ?? null] + compact('title', 'client'));
             }
             foreach (self::PHOTOS as [$name, $title, $description, $category]) {
-                Project::create(['image' => $image($name), 'position' => $position++] + compact('title', 'description', 'category'));
+                [$title_en, $description_en] = $en['photos'][$name] ?? [null, null];
+                Project::create(['image' => $image($name), 'position' => $position++] + compact('title', 'description', 'category', 'title_en', 'description_en'));
             }
         }
 
         if (Post::count() === 0) {
             foreach (self::POSTS as $post) {
-                Post::create($post);
+                Post::create($post + ($en['posts'][$post['slug']] ?? []));
             }
         }
 

@@ -3,6 +3,7 @@
 Website động cho PHP 8.5 (alt-php85) và MySQL/MariaDB. Laravel 13, giao diện Blade dùng nguyên CSS/JS của bản tĩnh (`public/assets`), không cần Node hay bước build frontend.
 
 - Trang công khai: `/`, `/gioi-thieu`, `/dich-vu`, `/cong-nghe`, `/du-an`, `/tin-tuc`, `/lien-he`, `/thiet-bi`. Dịch vụ, dự án, bài viết và thiết bị lấy từ database.
+- Song ngữ Việt – Anh (dịch sẵn, không dịch trực tiếp): tiếng Việt ở đường dẫn gốc, tiếng Anh dưới `/en/...` (cùng đường dẫn, ví dụ `/en/dich-vu`); nút VI/EN ở thanh trên cùng chuyển sang đúng trang ở ngôn ngữ kia. Chữ cố định nằm trong `lang/en.json` (khóa là câu tiếng Việt gốc, thiếu bản dịch thì hiện câu tiếng Việt; test `TranslationTest` báo câu nào còn thiếu). Nội dung nhập trong quản trị có thêm ô "(English)" cho dịch vụ, thiết bị, dự án, bài viết, cùng tên và địa chỉ công ty; bỏ trống thì trang tiếng Anh dùng bản tiếng Việt. Bản dịch tiếng Anh mẫu cần công ty rà soát.
 - Form liên hệ lưu vào database. Xem tại `/admin/inquiries`.
 - Quản trị: `/admin`.
 - URL `.html` của bản tĩnh và URL của website nganhaec.com cũ được chuyển hướng 301 sang trang mới.

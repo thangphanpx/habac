@@ -19,7 +19,9 @@ class SettingController extends Controller
     {
         $data = $request->validate([
             'company' => ['required', 'string', 'max:200'],
+            'company_en' => ['nullable', 'string', 'max:200'],
             'address' => ['required', 'string', 'max:300'],
+            'address_en' => ['nullable', 'string', 'max:300'],
             'phone' => ['required', 'string', 'max:30'],
             'phone2' => ['nullable', 'string', 'max:30'],
             'email' => ['required', 'email', 'max:160'],

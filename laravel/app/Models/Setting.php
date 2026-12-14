@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['key', 'value'])]
 class Setting extends Model
 {
-    public const KEYS = ['company', 'address', 'phone', 'phone2', 'email', 'tax_code'];
+    public const KEYS = ['company', 'company_en', 'address', 'address_en', 'phone', 'phone2', 'email', 'tax_code'];
 
     protected $primaryKey = 'key';
 
