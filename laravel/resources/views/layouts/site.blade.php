@@ -23,6 +23,8 @@
 <link rel="alternate" hreflang="en" href="{{ url($enUrl) }}">
 <link rel="icon" href="/assets/images/mark.png">
 <link rel="preload" href="/assets/fonts/hanken-grotesk-variable.ttf" as="font" type="font/ttf" crossorigin>
+{{-- Đặt theme trước khi vẽ trang để không nháy nền sáng. --}}
+<script>try{var t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <link rel="stylesheet" href="/assets/styles.css">
 <script src="/assets/app.js" defer></script>
 <noscript><link rel="stylesheet" href="/assets/nojs.css"></noscript>
@@ -42,6 +44,7 @@
 <div class="topbar-end">
 <span class="motto">{{ __('An toàn · Tin cậy · Bền vững') }}</span>
 <nav class="lang" aria-label="{{ __('Ngôn ngữ') }}"><a href="{{ $viUrl }}" lang="vi" hreflang="vi"{!! $en ? '' : ' aria-current="true"' !!}>VI</a><a href="{{ $enUrl }}" lang="en" hreflang="en"{!! $en ? ' aria-current="true"' : '' !!}>EN</a></nav>
+<button class="theme-toggle" type="button" aria-pressed="false" aria-label="{{ __('Giao diện tối') }}" hidden><span class="t-dark">{{ icon('moon') }}</span><span class="t-light">{{ icon('sun') }}</span></button>
 </div>
 </div></div>
 <header class="site-header"><div class="wrap">

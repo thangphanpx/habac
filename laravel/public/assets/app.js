@@ -24,6 +24,24 @@
   });
   matchMedia('(min-width: 1101px)').addEventListener('change', closeMenu);
 
+  // Theme đã được đặt sẵn trong <head>; nút này chỉ đổi và nhớ lựa chọn.
+  const root = document.documentElement;
+  const themeButton = document.querySelector('.theme-toggle');
+  const applyTheme = theme => {
+    root.dataset.theme = theme;
+    themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#07100b' : '#0a4a24');
+  };
+  if (themeButton) {
+    themeButton.hidden = false;
+    applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+    themeButton.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(theme);
+      try { localStorage.setItem('theme', theme); } catch { /* chế độ riêng tư: chỉ đổi cho trang này */ }
+    });
+  }
+
   const filterButtons = document.querySelectorAll('[data-filter]');
   const filters = document.querySelector('.filters');
   if (filters) filters.hidden = false;
