@@ -2,15 +2,15 @@
 
 Website động cho PHP 8.5 (alt-php85) và MySQL/MariaDB. Laravel 13, giao diện Blade dùng nguyên CSS/JS của bản tĩnh (`public/assets`), không cần Node hay bước build frontend.
 
-- Trang công khai: `/`, `/gioi-thieu`, `/dich-vu`, `/cong-nghe`, `/du-an`, `/tin-tuc`, `/lien-he`, `/thiet-bi`. Dịch vụ, dự án, bài viết và thiết bị lấy từ database.
-- Song ngữ Việt – Anh (dịch sẵn, không dịch trực tiếp): tiếng Việt ở đường dẫn gốc, tiếng Anh dưới `/en/...` (cùng đường dẫn, ví dụ `/en/dich-vu`); nút VI/EN ở thanh trên cùng chuyển sang đúng trang ở ngôn ngữ kia. Chữ cố định nằm trong `lang/en.json` (khóa là câu tiếng Việt gốc, thiếu bản dịch thì hiện câu tiếng Việt; test `TranslationTest` báo câu nào còn thiếu). Nội dung nhập trong quản trị có thêm ô "(English)" cho dịch vụ, thiết bị, dự án, bài viết, cùng tên và địa chỉ công ty; bỏ trống thì trang tiếng Anh dùng bản tiếng Việt. Bản dịch tiếng Anh mẫu cần công ty rà soát.
+- Trang công khai: `/`, `/gioi-thieu`, `/dich-vu`, `/cong-nghe`, `/du-an`, `/tin-tuc`, `/lien-he`, `/thiet-bi`. Mọi chữ, ảnh và danh sách trên trang sửa được trong quản trị; khung chung (menu, nhãn form, nút VI/EN và đổi giao diện) nằm trong code.
+- Song ngữ Việt – Anh (dịch sẵn, không dịch trực tiếp): tiếng Việt ở đường dẫn gốc, tiếng Anh dưới `/en/...` (cùng đường dẫn, ví dụ `/en/dich-vu`); nút VI/EN ở thanh trên cùng chuyển sang đúng trang ở ngôn ngữ kia. Chữ cố định nằm trong `lang/en.json` (khóa là câu tiếng Việt gốc, thiếu bản dịch thì hiện câu tiếng Việt; test `TranslationTest` báo câu nào còn thiếu). Nội dung nhập trong quản trị có thêm ô English; bỏ trống thì trang tiếng Anh dùng bản tiếng Việt. Bản dịch tiếng Anh mẫu cần công ty rà soát.
 - Form liên hệ lưu vào database. Xem tại `/admin/inquiries`.
 - Quản trị: `/admin`.
 - URL `.html` của bản tĩnh và URL của website nganhaec.com cũ được chuyển hướng 301 sang trang mới.
 
 ## Phân quyền
 
-| Vai trò | Dịch vụ / Thiết bị / Công trình / Ảnh | Yêu cầu tư vấn | Thông tin công ty | Người dùng |
+| Vai trò | Nội dung (trang, danh sách, dịch vụ, dự án, bài viết…) | Yêu cầu tư vấn | Thông tin công ty | Người dùng |
 |---|:-:|:-:|:-:|:-:|
 | Quản trị viên (`admin`) | ✓ | ✓ | ✓ | ✓ |
 | Biên tập nội dung (`editor`) | ✓ | | | |
@@ -83,16 +83,18 @@ Nếu không đổi được document root: đặt nội dung `public/` vào `pu
 
 - `routes/web.php`: toàn bộ route và quyền truy cập.
 - `app/Http/Controllers/SiteController.php`: trang công khai, form liên hệ, chuyển hướng URL cũ.
-- `app/Http/Controllers/Admin/*`: quản trị. `ContentController` dùng chung cho 4 loại nội dung (dịch vụ, thiết bị, dự án, bài viết), cấu hình ở `app/Support/ContentTypes.php`.
-- `config/technologies.php`: nội dung mục Công nghệ xử lý (trang chủ và `/cong-nghe`).
+- `app/Http/Controllers/Admin/*`: quản trị. `ContentController` dùng chung cho dịch vụ, thiết bị, dự án, bài viết, công nghệ xử lý và các danh sách trên trang (số liệu, quy trình, hỏi đáp, nhu cầu tư vấn, nhóm ảnh công trình, chuyên mục tin tức…), cấu hình ở `app/Support/ContentTypes.php`. Nhóm ảnh hoặc chuyên mục còn ảnh, bài viết đang dùng thì không xóa được. Bài viết sắp xếp theo *Ngày đăng*, bỏ trống khi thêm mới là hôm nay. `PageController` sửa chữ và ảnh cố định của từng trang (`/admin/pages`). `/admin/lists` là lối vào các danh sách trên trang.
+- `app/Support/PageTexts.php`: tìm chữ và ảnh sửa được bằng cách quét `t('...')` và `page_image('...')` trong view; bảng `texts` chỉ chứa phần đã sửa. View mới có dùng hai hàm này phải thêm vào danh sách trong file đó. Chữ thuộc khung chung dùng `__()`.
+- `database/seeders/page-content.php`: nội dung ban đầu của các danh sách và công nghệ xử lý, do migration nạp một lần.
 - `database/migrations`, `database/seeders/DatabaseSeeder.php`: schema và nội dung ban đầu (chạy lại an toàn).
 - `resources/views/site/*`, `resources/views/admin/*`: giao diện.
+- `resources/views/components/admin/*`: thành phần dùng chung của trang quản trị (`<x-admin.field>`, `<x-admin.row>`…), cách dùng ghi ở đầu mỗi file. Script là `public/assets/admin.js`; không có nó mọi form vẫn gửi được.
 - `public/uploads/`: ảnh tải lên. Có `.htaccess` chặn thực thi script.
 
 ## Giới hạn đã biết
 
 - Ảnh bị thay hoặc xóa không tự dọn khỏi `public/uploads`.
-- Văn bản trang chủ, giới thiệu, năng lực, quy trình và FAQ vẫn nằm trong Blade (`resources/views/site`, `resources/views/partials`); công nghệ xử lý nằm trong `config/technologies.php`. Các phần này chưa sửa được ở admin.
+- Bản sửa chữ gắn với câu gốc trong view: đổi câu gốc trong code thì bản đã sửa ở admin không còn áp dụng, phải nhập lại.
 - Seeder chỉ nạp nội dung khi bảng còn trống. Database đã có nội dung của giao diện cũ (3 dịch vụ, 12 ảnh công trình) sẽ không tự đổi sang nội dung mới: chạy `php artisan migrate:fresh --seed` (xóa toàn bộ dữ liệu, kể cả yêu cầu tư vấn và tài khoản) hoặc nhập lại trong admin.
 - Ba bài viết mẫu trong seeder cần công ty rà soát nội dung pháp lý trước khi công bố.
 - Chưa gửi email khi có yêu cầu tư vấn mới. Xem trong admin.

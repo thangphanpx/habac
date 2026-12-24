@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\SiteController;
+use App\Support\ContentTypes;
 use Illuminate\Support\Facades\Route;
 
 // Tiếng Việt ở gốc, tiếng Anh dưới /en với cùng đường dẫn (SetLocale chọn ngôn ngữ theo tiền tố).
@@ -39,13 +40,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('inquiries/{inquiry}', 'destroy');
         });
 
+        Route::middleware('can:content')->controller(Admin\PageController::class)->group(function () {
+            Route::get('pages', 'index')->name('pages');
+            Route::get('pages/{page}', 'edit');
+            Route::put('pages/{page}', 'update');
+        });
+
+        Route::get('lists', Admin\ListController::class)->middleware('can:content')->name('lists');
+
         Route::middleware('can:content')->controller(Admin\ContentController::class)
-            ->whereIn('type', ['services', 'products', 'projects', 'posts'])->group(function () {
+            ->whereIn('type', ContentTypes::slugs())->group(function () {
                 Route::get('{type}', 'index')->name('content');
                 Route::get('{type}/create', 'create');
                 Route::post('{type}', 'store');
+                Route::put('{type}/order', 'order');
                 Route::get('{type}/{id}/edit', 'edit')->whereNumber('id');
                 Route::put('{type}/{id}', 'update')->whereNumber('id');
+                Route::put('{type}/{id}/published', 'publish')->whereNumber('id');
                 Route::delete('{type}/{id}', 'destroy')->whereNumber('id');
             });
 

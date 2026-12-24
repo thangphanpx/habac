@@ -13,6 +13,9 @@ return [
     'regex' => ':attribute không đúng định dạng.',
     'image' => ':attribute phải là ảnh.',
     'mimes' => ':attribute chỉ nhận định dạng: :values.',
+    'date_format' => ':attribute không hợp lệ.',
+    'after_or_equal' => ':attribute không được trước ngày :date.',
+    'before_or_equal' => ':attribute không được sau hôm nay.',
     'uploaded' => 'Tải :attribute lên thất bại.',
     'max' => [
         'numeric' => ':attribute không được lớn hơn :max.',

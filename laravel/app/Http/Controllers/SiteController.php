@@ -63,8 +63,7 @@ class SiteController extends Controller
         return view('site.projects', [
             'done' => $projects->where('category', 'done'),
             'ongoing' => $projects->where('category', 'ongoing'),
-            'photos' => $projects->whereIn('category', array_keys(Roles::GALLERY_CATEGORIES)),
-            'categories' => Roles::GALLERY_CATEGORIES,
+            'photos' => $projects->whereNotIn('category', array_keys(Roles::PROJECT_CATEGORIES)),
         ]);
     }
 
@@ -93,7 +92,7 @@ class SiteController extends Controller
                 }
             }],
             'email' => ['nullable', 'email', 'max:160'],
-            'topic' => ['required', Rule::in(Roles::CONTACT_TOPICS)],
+            'topic' => ['required', Rule::in(contact_topics())],
             'message' => ['nullable', 'string', 'max:2500'],
         ]);
 

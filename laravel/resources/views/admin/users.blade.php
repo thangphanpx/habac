@@ -1,40 +1,65 @@
 @extends('layouts.admin')
 @section('title', 'Người dùng')
 
-@section('content')
-@php($roles = \App\Support\Roles::ROLES)
-<h1>Người dùng &amp; phân quyền</h1>
-<div class="card"><table>
-<thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Đặt lại mật khẩu</th><th></th></tr></thead>
-<tbody>
-@foreach ($users as $account)
-@php($isSelf = $account->is(auth()->user()))
-<tr>
-<td colspan="4">
-<form class="actions" method="post" action="/admin/users/{{ $account->id }}" id="user-{{ $account->id }}">
-@csrf @method('PUT')
-<span><input name="name" value="{{ $account->name }}" aria-label="Họ tên" required maxlength="100"><div class="muted">{{ $account->email }}</div></span>
-<select name="role" aria-label="Vai trò" @disabled($isSelf)>@foreach ($roles as $key => $role)<option value="{{ $key }}" @selected($account->role === $key)>{{ $role['label'] }}</option>@endforeach</select>
-@if ($isSelf)<input type="hidden" name="role" value="{{ $account->role }}"><input type="hidden" name="active" value="1">@endif
-<label class="field inline"><input type="checkbox" name="active" value="1" @checked($account->active) @disabled($isSelf)>Hoạt động</label>
-<input type="password" name="password" placeholder="Mật khẩu mới (tùy chọn)" minlength="10" autocomplete="new-password" aria-label="Mật khẩu mới">
-<button class="btn small">Lưu</button>
-</form>
-</td>
-<td>@unless ($isSelf)<form method="post" action="/admin/users/{{ $account->id }}" onsubmit="return confirm('Xóa tài khoản {{ $account->email }}?')">@csrf @method('DELETE')<button class="btn danger small">Xóa</button></form>@endunless</td>
-</tr>
-@endforeach
-</tbody>
-</table></div>
+@section('head')
+<x-admin.head title="Người dùng" lead="Những người đăng nhập được vào trang quản trị này. Khách xem website không thấy." />
+@endsection
 
-<form class="card form-grid" method="post" action="/admin/users">
-@csrf
-<h2>Thêm người dùng</h2>
-<label class="field">Họ tên<input name="name" required maxlength="100" value="{{ old('name') }}"></label>
-<label class="field">Email<input name="email" type="email" required autocomplete="off" value="{{ old('email') }}"></label>
-<label class="field">Mật khẩu ban đầu<input name="password" type="password" minlength="10" required autocomplete="new-password"><small>Ít nhất 10 ký tự. Người dùng nên đổi sau khi đăng nhập.</small></label>
-<label class="field">Vai trò<select name="role">@foreach ($roles as $key => $role)<option value="{{ $key }}" @selected(old('role', 'editor') === $key)>{{ $role['label'] }}</option>@endforeach</select></label>
-<p class="muted">Quản trị viên: toàn quyền. Biên tập nội dung: dịch vụ, thiết bị, công trình, ảnh. Chăm sóc khách hàng: yêu cầu tư vấn.</p>
-<div class="actions"><button class="btn">Tạo tài khoản</button></div>
+@section('content')
+@php
+    $can = ['admin' => 'làm được mọi việc', 'editor' => 'sửa nội dung website', 'support' => 'xử lý yêu cầu tư vấn'];
+    $roles = [];
+    foreach (\App\Support\Roles::ROLES as $key => $role) {
+        $roles[$key] = "{$role['label']}: {$can[$key]}";
+    }
+@endphp
+<div class="split has-form">
+<section class="block"><div class="block-head"><h2>Tài khoản đang có</h2><span class="muted">{{ count($users) }} người</span></div>
+@foreach ($users as $account)
+@php
+    $isSelf = $account->is(auth()->user());
+    $sent = old('form') === "user-{$account->id}";
+@endphp
+<details class="user" @if ($sent) open @endif><summary><span><b>{{ $account->name }}</b>@if ($isSelf) <span class="tag">Bạn</span>@endif<br><small class="muted">{{ $account->email }}</small></span><span>{{ \App\Support\Roles::label($account->role) }}</span><span><span @class(['tag', 'done' => $account->active])>{{ $account->active ? 'Đang dùng' : 'Đã khóa' }}</span></span><span>Sửa</span></summary>
+<div><form class="fields" method="post" action="/admin/users/{{ $account->id }}">
+@csrf @method('PUT')<input type="hidden" name="form" value="user-{{ $account->id }}">
+<div class="grid">
+<x-admin.field name="name" label="Họ tên" :value="$account->name" required maxlength="100" :$sent />
+@if ($isSelf)
+<x-admin.field name="role" type="select" label="Quyền" :value="$account->role" :options="$roles" disabled hint="Không tự đổi quyền hoặc khóa tài khoản của mình được." :sent="false" />
+@else
+<x-admin.field name="role" type="select" label="Quyền" :value="$account->role" :options="$roles" :$sent />
+<x-admin.field name="password" type="password" label="Mật khẩu mới" minlength="10" maxlength="200" autocomplete="new-password" hint="Chỉ nhập khi cần đặt lại. Ít nhất 10 ký tự." :$sent />
+@endif
+</div>
+@if ($isSelf)
+<input type="hidden" name="role" value="{{ $account->role }}"><input type="hidden" name="active" value="1">
+<div class="actions"><button class="btn">Lưu</button><a class="btn quiet" href="/admin/account">Đổi mật khẩu của tôi</a></div>
+@else
+<label class="check"><input type="checkbox" name="active" value="1" @checked($sent ? old('active') : $account->active)>Cho phép đăng nhập</label>
+<div class="actions"><button class="btn">Lưu</button><button class="btn quiet" form="xoa-{{ $account->id }}">{{ icon('trash') }}Xóa tài khoản</button></div>
+@endif
 </form>
+@unless ($isSelf)
+<form id="xoa-{{ $account->id }}" method="post" action="/admin/users/{{ $account->id }}" data-confirm="Xóa tài khoản của {{ $account->name }}?" data-confirm-text="Người này sẽ không đăng nhập được nữa. Nếu chỉ nghỉ tạm, hãy bỏ chọn “Cho phép đăng nhập”.">@csrf @method('DELETE')</form>
+@endunless
+</div></details>
+@endforeach
+</section>
+
+@php
+    $sent = old('form') === 'new';
+@endphp
+<section class="block"><div class="block-head"><h2>Thêm người dùng</h2></div>
+<form class="fields" method="post" action="/admin/users">
+@csrf <input type="hidden" name="form" value="new">
+<div class="grid2">
+<x-admin.field name="name" label="Họ tên" required maxlength="100" :$sent />
+<x-admin.field name="email" type="email" label="Email" required maxlength="160" autocomplete="off" :$sent />
+<x-admin.field name="password" type="password" label="Mật khẩu ban đầu" required minlength="10" maxlength="200" autocomplete="new-password" hint="Ít nhất 10 ký tự. Nhắc người dùng đổi sau khi đăng nhập." :$sent />
+<x-admin.field name="role" type="select" label="Quyền" value="editor" :options="$roles" :$sent />
+</div>
+<div class="actions"><button class="btn">Tạo tài khoản</button></div>
+</form></section>
+</div>
 @endsection

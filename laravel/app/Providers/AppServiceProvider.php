@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Thông tin công ty dùng ở header/footer và vài trang; chỉ truy vấn một lần mỗi request.
         View::composer(['layouts.site', 'site.*', 'errors::404'], function ($view) {
-            $site = once(fn () => Setting::values());
+            $site = per_request('settings', fn () => Setting::values());
             if (app()->getLocale() === 'en') {
                 foreach (['company', 'address'] as $key) {
                     $site[$key] = $site["{$key}_en"] ?: $site[$key];

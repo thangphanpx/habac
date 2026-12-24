@@ -42,8 +42,9 @@ class UserController extends Controller
         $data['active'] = $request->boolean('active');
 
         // Không tự hạ quyền/khóa chính mình => hệ thống luôn còn ít nhất một quản trị viên.
-        if ($user->is($request->user()) && ($data['role'] !== $user->role || ! $data['active'])) {
-            return back()->withErrors(['user' => 'Không thể đổi vai trò hoặc khóa chính tài khoản của bạn.']);
+        // Mật khẩu của mình đổi ở "Tài khoản của tôi", nơi hỏi lại mật khẩu hiện tại.
+        if ($user->is($request->user()) && ($data['role'] !== $user->role || ! $data['active'] || $request->filled('password'))) {
+            return back()->withErrors(['user' => 'Không thể đổi quyền, khóa hoặc đặt lại mật khẩu của chính bạn ở đây.']);
         }
         $user->update(array_filter($data, fn ($value) => $value !== null));
 

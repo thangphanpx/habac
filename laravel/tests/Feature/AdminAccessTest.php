@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Block;
+use App\Models\Text;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,11 +16,11 @@ class AdminAccessTest extends TestCase
 
     public static function permissionMatrix(): array
     {
-        $pages = ['/admin/services', '/admin/inquiries', '/admin/settings', '/admin/users'];
+        $pages = ['/admin/services', '/admin/inquiries', '/admin/settings', '/admin/users', '/admin/pages', '/admin/pages/home', '/admin/steps', '/admin/technologies', '/admin/lists', '/admin'];
         $allowed = [
-            'admin' => [200, 200, 200, 200],
-            'editor' => [200, 403, 403, 403],
-            'support' => [403, 200, 403, 403],
+            'admin' => [200, 200, 200, 200, 200, 200, 200, 200, 200, 200],
+            'editor' => [200, 403, 403, 403, 200, 200, 200, 200, 200, 200],
+            'support' => [403, 200, 403, 403, 403, 403, 403, 403, 403, 200],
         ];
 
         return collect($allowed)->flatMap(fn (array $statuses, string $role) => collect($pages)->mapWithKeys(
@@ -40,6 +42,38 @@ class AdminAccessTest extends TestCase
     }
 
     #[Test]
+    public function page_and_list_changes_need_the_content_permission(): void
+    {
+        $step = Block::where('list', 'steps')->first();
+        $title = md5('Giới thiệu Ngân Hà EC');
+        $picture = md5('image:pipework');
+        Text::create(['hash' => $picture, 'key' => 'image:pipework', 'vi' => '/uploads/a.png']);
+        $positions = Block::where('list', 'steps')->pluck('position', 'id');
+        $actions = [
+            ['PUT', '/admin/pages/about', ['texts' => [$title => ['vi' => 'Bị sửa']], 'reset_images' => [$picture]]],
+            ['POST', '/admin/steps', ['title' => 'Bị thêm', 'text' => 'X', 'position' => 0]],
+            ['PUT', "/admin/steps/{$step->id}", ['title' => 'Bị sửa', 'text' => 'X', 'position' => 0]],
+            ['DELETE', "/admin/steps/{$step->id}", []],
+            ['PUT', '/admin/steps/order', ['ids' => $positions->keys()->reverse()->values()->all()]],
+            ['PUT', "/admin/steps/{$step->id}/published", ['published' => 0]],
+        ];
+
+        foreach ($actions as [$method, $url, $data]) {
+            $this->call($method, $url, $data)->assertRedirect('/admin/login');
+        }
+        $this->actingAs(User::factory()->create(['role' => 'support']));
+        foreach ($actions as [$method, $url, $data]) {
+            $this->call($method, $url, $data)->assertForbidden();
+        }
+
+        $this->assertSame([$picture], Text::pluck('hash')->all());
+        $this->assertSame($step->title, $step->fresh()->title);
+        $this->assertTrue($step->fresh()->published);
+        $this->assertEquals($positions, Block::where('list', 'steps')->pluck('position', 'id'));
+        $this->assertDatabaseMissing('blocks', ['title' => 'Bị thêm']);
+    }
+
+    #[Test]
     public function correct_password_logs_in(): void
     {
         $user = User::factory()->create(['email' => 'a@test.vn', 'password' => 'mat-khau-dung-123', 'role' => 'support']);
@@ -55,6 +89,7 @@ class AdminAccessTest extends TestCase
         User::factory()->create(['email' => 'a@test.vn']);
 
         $this->post('/admin/login', ['email' => 'a@test.vn', 'password' => 'sai-mat-khau'])->assertSessionHasErrors('email');
+        $this->from('/admin/login')->followingRedirects()->post('/admin/login', ['email' => 'a@test.vn', 'password' => 'sai-mat-khau'])->assertSee('Email hoặc mật khẩu không đúng.')->assertSee('value="a@test.vn"', false)->assertDontSee('sai-mat-khau');
 
         $this->assertGuest();
     }
@@ -105,11 +140,5 @@ class AdminAccessTest extends TestCase
         $user->update(['role' => 'support']);
 
         $this->get('/admin/inquiries')->assertOk();
-    }
-
-    #[Test]
-    public function admin_home_sends_editor_to_content(): void
-    {
-        $this->actingAs(User::factory()->create(['role' => 'editor']))->get('/admin')->assertRedirect('/admin/services');
     }
 }

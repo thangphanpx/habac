@@ -2,11 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Block;
 use App\Models\Inquiry;
 use App\Models\Post;
+use App\Models\Product;
+use App\Models\Project;
 use App\Models\Service;
+use App\Models\Technology;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -34,6 +39,19 @@ class PublicSiteTest extends TestCase
     public function public_page_renders_with_company_phone(string $path): void
     {
         $this->get($path)->assertOk()->assertSee('0987 810 694');
+    }
+
+    #[Test]
+    public function every_page_renders_in_both_languages_when_all_lists_are_empty(): void
+    {
+        foreach ([Block::class, Technology::class, Service::class, Product::class, Project::class, Post::class] as $model) {
+            $model::query()->delete();
+        }
+
+        foreach (['', '/gioi-thieu', '/dich-vu', '/cong-nghe', '/thiet-bi', '/du-an', '/tin-tuc', '/lien-he'] as $path) {
+            $this->get($path ?: '/')->assertOk();
+            $this->get('/en'.$path)->assertOk();
+        }
     }
 
     #[Test]
@@ -149,6 +167,75 @@ class PublicSiteTest extends TestCase
         $this->assertSame(5, Inquiry::count());
     }
 
+    /** Ô "Nhu cầu": có bắt khách tự chọn không, và mục nào đang được chọn. */
+    private function assertTopicField(TestResponse $response, bool $mustChoose, ?string $selected): void
+    {
+        $response->assertOk();
+        preg_match('#<select name="topic"([^>]*)>(.*?)</select>#s', $response->getContent(), $field);
+        preg_match_all('#<option value="([^"]*)"[^>]*\bselected\b#', $field[2], $chosen);
+
+        $this->assertSame($mustChoose, str_contains($field[1], 'required'));
+        $this->assertSame($mustChoose, str_contains($field[2], '<option value=""'));
+        $this->assertSame($selected === null ? [] : [$selected], $chosen[1]);
+    }
+
+    #[Test]
+    public function contact_form_asks_for_a_topic_only_when_the_requested_one_does_not_exist(): void
+    {
+        foreach (['/lien-he', '/en/lien-he'] as $page) {
+            $this->assertTopicField($this->get($page.'?dich-vu=Khong-co'), mustChoose: true, selected: '');
+            $this->assertTopicField($this->get($page.'?'.http_build_query(['dich-vu' => 'Xử lý mùi'])), mustChoose: false, selected: 'Xử lý mùi');
+            $this->assertTopicField($this->get($page), mustChoose: false, selected: null);
+        }
+    }
+
+    #[Test]
+    public function contact_form_without_a_topic_is_rejected(): void
+    {
+        $this->post('/lien-he', ['topic' => ''] + self::CONTACT)->assertSessionHasErrors('topic');
+
+        $this->assertSame(0, Inquiry::count());
+    }
+
+    #[Test]
+    public function chosen_topic_survives_an_error_on_another_field(): void
+    {
+        $response = $this->from('/lien-he?dich-vu=Khong-co')->followingRedirects()->post('/lien-he', ['phone' => 'abc'] + self::CONTACT);
+
+        $this->assertTopicField($response, mustChoose: false, selected: 'Nhu cầu khác');
+    }
+
+    #[Test]
+    public function topic_deleted_while_the_form_is_open_must_be_chosen_again(): void
+    {
+        Block::where('list', 'topics')->where('title', self::CONTACT['topic'])->delete();
+
+        foreach (['/lien-he', '/en/lien-he'] as $page) {
+            $response = $this->from($page)->followingRedirects()->post($page, self::CONTACT);
+
+            $response->assertSee('role="alert"', false)->assertSee('Khách thử');
+            $this->assertTopicField($response, mustChoose: true, selected: '');
+        }
+        $this->assertSame(0, Inquiry::count());
+    }
+
+    #[Test]
+    public function page_title_and_meta_tags_are_escaped_exactly_once(): void
+    {
+        $this->get('/en/thiet-bi')->assertSee('<title>Equipment &amp; supplies | ', false)->assertDontSee('&amp;amp;', false);
+
+        Post::where('slug', 'doc-dung-quy-chuan-nuoc-thai')->update(['title' => 'A "B" <script>alert(1)</script>', 'excerpt' => '"><script>alert(2)</script>']);
+
+        $title = 'A &quot;B&quot; &lt;script&gt;alert(1)&lt;/script&gt; | Ngân Hà EC';
+        $excerpt = '&quot;&gt;&lt;script&gt;alert(2)&lt;/script&gt;';
+        $this->get('/tin-tuc/doc-dung-quy-chuan-nuoc-thai')
+            ->assertSee("<title>{$title}</title>", false)
+            ->assertSee('<meta property="og:title" content="'.$title.'">', false)
+            ->assertSee('<meta name="description" content="'.$excerpt.'">', false)
+            ->assertSee('<meta property="og:description" content="'.$excerpt.'">', false)
+            ->assertDontSee('<script>alert(', false);
+    }
+
     public static function englishPages(): array
     {
         return [['/en'], ['/en/gioi-thieu'], ['/en/dich-vu'], ['/en/dich-vu/tu-van-ho-so-moi-truong'], ['/en/cong-nghe'], ['/en/thiet-bi'], ['/en/thiet-bi/may-khuay'], ['/en/du-an'], ['/en/tin-tuc'], ['/en/tin-tuc/doc-dung-quy-chuan-nuoc-thai'], ['/en/lien-he']];
@@ -170,8 +257,8 @@ class PublicSiteTest extends TestCase
     #[Test]
     public function english_pages_use_english_database_content_and_keep_links_under_en(): void
     {
-        $this->get('/en/dich-vu/tu-van-ho-so-moi-truong')->assertSee('Environmental documents consulting')->assertDontSee('Tư vấn hồ sơ môi trường');
-        $this->get('/en/du-an')->assertSee('250 m³/day')->assertSee('Level B, QCVN 14:2008/BTNMT')->assertSee('href="/en/lien-he"', false);
+        $this->get('/en/dich-vu/tu-van-ho-so-moi-truong')->assertSee('Environmental documentation consulting')->assertDontSee('Tư vấn hồ sơ môi trường');
+        $this->get('/en/du-an')->assertSee('250 m³/day')->assertSee('Column B, QCVN 14:2008/BTNMT')->assertSee('href="/en/lien-he"', false);
         $this->get('/en')->assertSee('Ngân Hà Environment and Construction Co., Ltd')->assertSee('href="/en/cong-nghe#nuoc-thai"', false);
     }
 

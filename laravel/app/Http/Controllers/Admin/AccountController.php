@@ -18,9 +18,10 @@ class AccountController extends Controller
     public function password(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'current' => ['required', 'current_password'],
+            // Phải tên là `current_password`: Laravel không ghi ô này vào session khi báo lỗi.
+            'current_password' => ['required', 'current_password'],
             'password' => ['required', 'string', 'min:10', 'max:200', 'confirmed'],
-        ]);
+        ], ['confirmed' => 'Hai lần nhập mật khẩu mới chưa giống nhau.'], ['current_password' => 'Mật khẩu hiện tại', 'password' => 'Mật khẩu mới']);
         $user = $request->user();
         $user->update(['password' => $data['password']]);
         // Đăng xuất các thiết bị khác, giữ phiên hiện tại.
