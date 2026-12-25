@@ -24,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
             ->response(fn () => redirect(lurl('/lien-he').'#lien-he-form')->withInput()
                 ->withErrors(['form' => __('Bạn gửi quá nhanh, vui lòng thử lại sau ít phút hoặc gọi điện trực tiếp.')])));
 
+        RateLimiter::for('assistant', fn (Request $request) => Limit::perDay(config('services.assistant.daily_limit'))->by($request->user()->id)
+            ->response(fn () => response()->json(['message' => 'Bạn đã dùng hết số lệnh cho trợ lý trong 24 giờ. Hãy quay lại sau.'], 429)));
+
         // Thông tin công ty dùng ở header/footer và vài trang; chỉ truy vấn một lần mỗi request.
         View::composer(['layouts.site', 'site.*', 'errors::404'], function ($view) {
             $site = per_request('settings', fn () => Setting::values());

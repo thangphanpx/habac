@@ -46,6 +46,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('pages/{page}', 'update');
         });
 
+        // Lượt chờ đồng ý thuộc về lệnh đã tính, nên chỉ đếm lệnh mới.
+        Route::prefix('assistant')->controller(Admin\AssistantController::class)->group(function () {
+            Route::get('/', 'show');
+            Route::post('/', 'send')->middleware('throttle:assistant');
+            Route::post('decide', 'decide');
+            Route::delete('/', 'destroy');
+            Route::get('photos/{photo}', 'photo');
+        });
+
         Route::get('lists', Admin\ListController::class)->middleware('can:content')->name('lists');
 
         Route::middleware('can:content')->controller(Admin\ContentController::class)

@@ -15,6 +15,10 @@ Lỗi khi lưu tự hiện giữa head và content. Toàn màn hình, không men
 <link rel="icon" href="/assets/images/mark.png">
 <link rel="stylesheet" href="{{ versioned_asset('admin.css') }}">
 <script src="{{ versioned_asset('admin.js') }}" defer></script>
+@unless ($full)
+<link rel="stylesheet" href="{{ versioned_asset('assistant.css') }}">
+<script src="{{ versioned_asset('assistant.js') }}" defer></script>
+@endunless
 @stack('scripts')
 </head>
 <body @class(['editor-body' => $full])>
@@ -76,6 +80,7 @@ Lỗi khi lưu tự hiện giữa head và content. Toàn màn hình, không men
 @yield('content')
 </main>
 </div>
+@include('admin.assistant')
 @endif
 @if (session('status'))
 <div class="flash" role="status"><span>{{ session('status') }}@if (session('view_url')) <a href="{{ session('view_url') }}" target="_blank" rel="noopener">Xem trên website</a>@endif</span><button type="button" data-close=".flash" aria-label="Đóng thông báo">×</button></div>

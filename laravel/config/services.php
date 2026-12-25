@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    // Trợ lý trong trang quản trị: nhà cung cấp nào theo chuẩn Chat Completions của OpenAI cũng được.
+    'assistant' => [
+        'base_url' => env('ASSISTANT_BASE_URL', 'https://api.zpro.io.vn/v1'),
+        'key' => env('ASSISTANT_API_KEY'),
+        'model' => env('ASSISTANT_MODEL', 'gpt-6.2-sol'),
+        'daily_limit' => (int) env('ASSISTANT_DAILY_LIMIT', 100),
+        // Chỉ dùng khi dịch vụ chính ở trên lỗi hoặc quá tải.
+        'backup' => [
+            'base_url' => env('ASSISTANT_BACKUP_BASE_URL', 'https://platform.beeknoee.com/api/v1'),
+            'key' => env('ASSISTANT_BACKUP_API_KEY'),
+            'model' => env('ASSISTANT_BACKUP_MODEL', 'openai/gpt-6.2-sol'),
+        ],
+    ],
+
 ];

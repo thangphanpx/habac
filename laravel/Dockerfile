@@ -3,8 +3,7 @@
 FROM dunglas/frankenphp:php8.5
 
 # Admin nhận ảnh tới 5 MB (ImageUpload). PHP để giới hạn cao hơn hẳn để ảnh quá cỡ vẫn tới được Laravel và báo lỗi tiếng Việt.
-RUN install-php-extensions pdo_mysql \
- && apt-get update && apt-get install -y --no-install-recommends unzip \
+RUN apt-get update && apt-get install -y --no-install-recommends unzip \
  && rm -rf /var/lib/apt/lists/* \
  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
  && printf 'upload_max_filesize=30M\npost_max_size=32M\nexpose_php=Off\n' > "$PHP_INI_DIR/conf.d/app.ini"
@@ -17,6 +16,7 @@ COPY . .
 # setcap để mở cổng 80/443 mà không cần chạy bằng root.
 RUN composer dump-autoload --no-dev --optimize \
  && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+ && mkdir -p storage/db \
  && chown -R www-data:www-data storage bootstrap/cache public/uploads /data/caddy /config/caddy
 USER www-data
 

@@ -64,7 +64,7 @@ class AdminInquiryTest extends TestCase
             $this->assertSame(['Lan Chi'], $found($q), $q);
         }
         $this->inquiry(['name' => 'Đinh Đang', 'phone' => '0900000000']);
-        foreach (['dinh dang', 'Đinh', 'đang'] as $q) {
+        foreach (['dinh dang', 'Đinh', 'đang', 'ĐINH', 'đính'] as $q) {
             $this->assertSame(['Đinh Đang'], $found($q), $q);
         }
         $this->assertSame([], $found('0999999999'));

@@ -14,5 +14,7 @@ README.md
 bootstrap/cache/*.php
 storage/framework/views/*.php
 storage/logs/*.log
+database/*.sqlite*
+storage/db/*
 public/uploads/*
 !public/uploads/.htaccess

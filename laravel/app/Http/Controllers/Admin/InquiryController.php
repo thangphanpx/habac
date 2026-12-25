@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -74,8 +75,9 @@ class InquiryController extends Controller
     private function search(Builder $query, string $q): void
     {
         $query->where(function (Builder $query) use ($q) {
-            // MySQL tự bỏ qua dấu, trừ chữ đ.
-            $query->whereRaw("replace(replace(name, 'đ', 'd'), 'Đ', 'D') like ?", ['%'.str_replace(['đ', 'Đ'], ['d', 'D'], $q).'%']);
+            // SQLite không tự bỏ qua dấu tiếng Việt.
+            $query->getConnection()->getPdo()->createFunction('khong_dau', fn (string $text) => Str::ascii($text), 1);
+            $query->whereRaw('khong_dau(name) like ?', ['%'.Str::ascii($q).'%']);
             if (preg_match('/^[\d\s().+-]*\d[\d\s().+-]*$/', $q)) {
                 $digits = preg_replace('/^(?:0084|84(?=\d{9})|0(?=\d{3}))/', '', phone_digits($q));
                 $query->orWhereRaw("replace(replace(replace(replace(replace(phone, ' ', ''), '.', ''), '-', ''), '(', ''), ')', '') like ?", ["%{$digits}%"]);

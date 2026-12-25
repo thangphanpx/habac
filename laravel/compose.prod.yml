@@ -12,12 +12,11 @@ services:
       APP_LOCALE: vi
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning
-      DB_CONNECTION: mysql
-      DB_HOST: db
-      DB_DATABASE: nganha
-      DB_USERNAME: nganha
+      DB_CONNECTION: sqlite
       # Có tên miền: đặt SERVER_NAME=ten-mien và APP_URL=https://ten-mien trong .env, HTTPS sẽ tự cấp.
       SERVER_NAME: ${SERVER_NAME:-:80}
+      # Mỗi cuộc trò chuyện với trợ lý giữ một luồng PHP vài chục giây; cho thêm luồng để trang khác không phải chờ.
+      FRANKENPHP_CONFIG: "max_threads 8"
       # Thư mục uploads chỉ phục vụ file tĩnh, không bao giờ chạy PHP (thay cho public/uploads/.htaccess của Apache).
       CADDY_SERVER_EXTRA_DIRECTIVES: |
         handle /uploads/* {
@@ -28,6 +27,7 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
+      - db:/app/storage/db
       - uploads:/app/public/uploads
       - caddy_data:/data
     healthcheck:
@@ -36,29 +36,7 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
-    depends_on:
-      db:
-        condition: service_healthy
-  db:
-    image: mysql:8.4
-    restart: unless-stopped
-    # Server chỉ có 1 GB RAM: thu nhỏ buffer và tắt performance_schema (tiết kiệm vài trăm MB).
-    command: --innodb-buffer-pool-size=64M --performance-schema=OFF
-    environment:
-      MYSQL_DATABASE: nganha
-      MYSQL_USER: nganha
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Thiếu DB_PASSWORD trong .env}
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-    volumes:
-      - mysqldata:/var/lib/mysql
-    healthcheck:
-      # Dùng TCP để không báo "sẵn sàng" trong lúc MySQL còn khởi tạo (lúc đó chỉ mở socket).
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
 volumes:
-  mysqldata:
+  db:
   uploads:
   caddy_data:
